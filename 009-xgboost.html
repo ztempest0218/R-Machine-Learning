@@ -3329,9 +3329,7 @@ h_i=\frac{\partial g_i}{\partial F_i}
 </div>
 <p>式(2)の等式は、シグモイド関数 <span class="math inline">\(p_i=1/(1+e^{-F_i})\)</span> を <span class="math inline">\(F_i\)</span> で微分すると得られる。初期予測が
 <span class="math inline">\(p_i=0.5\)</span> なら、曲率は <span class="math inline">\(0.5(1-0.5)=0.25\)</span> である。</p>
-<p>曲率は、スコアを動かしたときの勾配の変化の速さを表す。下の図では、葉の修正量
-<span class="math inline">\(w\)</span> を一定にして曲率の合計 <span class="math inline">\(H\)</span>
-を動かし、勾配の変化を比べてみよう。修正量 <span class="math inline">\(w\)</span> の決め方は次の節で説明する。</p>
+<p>曲率は、スコアを動かしたときの勾配の変化の速さを表す。下の図では、正則化を使わない場合に、勾配と曲率から葉の最適な修正量を求める。</p>
 <style>
 #curvature-simulation { margin: 1.6em 0 2em; padding: 1.2em 1.3em; border: 1px solid #c9dadd; border-radius: 8px; background: #f8fbfa; color: #203b48; }
 #curvature-simulation h3 { margin: 0 0 .35em; font-size: 1.08em; font-weight: 600; }
@@ -3351,60 +3349,62 @@ h_i=\frac{\partial g_i}{\partial F_i}
 @media (max-width: 620px) { #curvature-simulation .sim-controls { grid-template-columns: 1fr; gap: .8em; } }
 </style>
 <section id="curvature-simulation" aria-labelledby="curvature-simulation-title">
-<div class="sim-heading"><h3 id="curvature-simulation-title">曲率と勾配の変化</h3><button type="button" id="curvature-reset" class="sim-reset" disabled>Reset</button></div>
+<div class="sim-heading"><h3 id="curvature-simulation-title">勾配と曲率から葉の修正量を求める</h3><button type="button" id="curvature-reset" class="sim-reset" disabled>Reset</button></div>
 
 <div class="sim-controls">
+<div><label for="curvature-g">勾配の合計 G <output id="curvature-g-value">−1.00</output></label><input id="curvature-g" type="range" min="-2" max="2" step="0.05" value="-1" disabled></div>
 <div><label for="curvature-total">曲率の合計 H <output id="curvature-total-value">1.00</output></label><input id="curvature-total" type="range" min="0.2" max="2" step="0.05" value="1" disabled></div>
-<div><label for="curvature-step">葉の修正量 w <output id="curvature-step-value">0.50</output></label><input id="curvature-step" type="range" min="0" max="2" step="0.05" value="0.5" disabled></div>
 </div>
 <svg viewBox="0 0 740 295" role="img" aria-labelledby="curvature-plot-title curvature-plot-desc">
 <title id="curvature-plot-title">修正量と勾配の合計</title>
-<desc id="curvature-plot-desc">横軸は葉の修正量、縦軸は勾配の合計。Hが大きいほど、修正量に対する勾配の変化が速くなる。</desc>
+<desc id="curvature-plot-desc">横軸は葉の修正量、縦軸は勾配の合計。直線と勾配ゼロの破線との交点が最適な修正量を示す。</desc>
 <g stroke="#dbe6e5" stroke-width="1"><line x1="85" y1="55" x2="700" y2="55"></line><line x1="85" y1="145" x2="700" y2="145"></line><line x1="85" y1="235" x2="700" y2="235"></line></g>
 <g stroke="#9bb0b5" stroke-width="1.3"><line x1="85" y1="20" x2="85" y2="235"></line><line x1="85" y1="235" x2="700" y2="235"></line><line x1="85" y1="145" x2="700" y2="145" stroke-dasharray="5 5"></line></g>
-<g fill="#536c74" font-family="sans-serif" font-size="13"><text x="70" y="60" text-anchor="end">+2</text><text x="70" y="150" text-anchor="end">0</text><text x="70" y="240" text-anchor="end">−2</text><text x="85" y="257" text-anchor="middle">0</text><text x="392.5" y="257" text-anchor="middle">1</text><text x="700" y="257" text-anchor="middle">2</text><text x="392" y="282" text-anchor="middle">葉の修正量 w</text><text x="20" y="130" text-anchor="middle" transform="rotate(-90 20 130)">勾配の合計</text></g>
-<path id="curvature-line" d="M 85 190 L 700 100" fill="none" stroke="#2f7771" stroke-width="3" />
-<line id="curvature-guide" x1="238.75" y1="167.5" x2="238.75" y2="235" stroke="#b46b42" stroke-dasharray="4 4"></line>
-<circle id="curvature-point" cx="238.75" cy="167.5" r="6" fill="#b46b42" stroke="white" stroke-width="2"></circle>
+<g fill="#536c74" font-family="sans-serif" font-size="13"><text x="70" y="60" text-anchor="end">+2</text><text x="70" y="150" text-anchor="end">0</text><text x="70" y="240" text-anchor="end">−2</text><text x="85" y="257" text-anchor="middle" id="curvature-min">−2</text><text x="392.5" y="257" text-anchor="middle">0</text><text x="700" y="257" text-anchor="middle" id="curvature-max">2</text><text x="392" y="282" text-anchor="middle">葉の修正量 w</text><text x="20" y="130" text-anchor="middle" transform="rotate(-90 20 130)">勾配の合計（近似）</text></g>
+<path id="curvature-line" d="M 238.75 235 L 700 100" fill="none" stroke="#2f7771" stroke-width="3" />
+<line id="curvature-guide" x1="546.25" y1="145" x2="546.25" y2="235" stroke="#b46b42" stroke-dasharray="4 4"></line>
+<circle id="curvature-point" cx="546.25" cy="145" r="6" fill="#b46b42" stroke="white" stroke-width="2"></circle>
 </svg>
-<div class="sim-readout" aria-live="polite"><span>修正後の勾配の合計 <strong id="curvature-gradient">−0.50</strong></span></div>
+<div class="sim-readout" aria-live="polite"><span>最適な修正量 w* = −G/H = <strong id="curvature-optimum">1.00</strong></span></div>
 
-<p class="sim-note">この図では、曲率 H を固定して勾配の変化を見ている。実際には、予測が変わると H も変わる。</p>
+<p class="sim-note">直線 G + Hw が 0 になる位置が、最適な修正量 w* を示す。</p>
 </section>
 <script>
 (function () {
   const panel = document.getElementById("curvature-simulation");
   const curvature = panel.querySelector("#curvature-total");
-  const step = panel.querySelector("#curvature-step");
+  const gradient = panel.querySelector("#curvature-g");
   const line = panel.querySelector("#curvature-line");
   const point = panel.querySelector("#curvature-point");
   const guide = panel.querySelector("#curvature-guide");
   const format = value => (value < 0 ? "−" : "") + Math.abs(value).toFixed(2);
   function update() {
     const h = Number(curvature.value);
-    const w = Number(step.value);
-    const gradient = -1 + h * w;
-    const x = 85 + 307.5 * w;
-    const y = 145 - 45 * gradient;
-    const endW = Math.min(2, 3.7 / h);
-    line.setAttribute("d", "M 85 190 L " + (85 + 307.5 * endW) + " " + (145 - 45 * (-1 + h * endW)));
-    point.setAttribute("cx", x);
-    point.setAttribute("cy", y);
-    guide.setAttribute("x1", x);
-    guide.setAttribute("x2", x);
-    guide.setAttribute("y1", y);
-    panel.querySelector("#curvature-total-value").textContent = h.toFixed(2);
-    panel.querySelector("#curvature-step-value").textContent = w.toFixed(2);
-    panel.querySelector("#curvature-gradient").textContent = format(gradient);
+    const g = Number(gradient.value);
+    const optimum = -g / h;
+    const extent = Math.max(2, Math.ceil(Math.abs(optimum) * 1.1));
+    const x = w => 392.5 + 307.5 * w / extent;
+    const y = w => 145 - 45 * (g + h * w);
+    const left = Math.max(-extent, (-2 - g) / h);
+    const right = Math.min(extent, (2 - g) / h);
+    line.setAttribute("d", "M " + x(left) + " " + y(left) + " L " + x(right) + " " + y(right));
+    point.setAttribute("cx", x(optimum));
+    guide.setAttribute("x1", x(optimum));
+    guide.setAttribute("x2", x(optimum));
+    panel.querySelector("#curvature-min").textContent = "−" + extent;
+    panel.querySelector("#curvature-max").textContent = extent;
+    panel.querySelector("#curvature-total-value").textContent = format(h);
+    panel.querySelector("#curvature-g-value").textContent = format(g);
+    panel.querySelector("#curvature-optimum").textContent = format(optimum);
   }
-  for (const control of [curvature, step]) {
+  for (const control of [curvature, gradient]) {
     control.disabled = false;
     control.addEventListener("input", update);
   }
   const reset = panel.querySelector("#curvature-reset");
   reset.addEventListener("click", function () {
     curvature.value = curvature.defaultValue;
-    step.value = step.defaultValue;
+    gradient.value = gradient.defaultValue;
     update();
   });
   reset.disabled = false;
