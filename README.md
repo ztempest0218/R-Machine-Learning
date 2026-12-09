@@ -30,6 +30,9 @@ Machine Learning with R course at Niigata University
 ### 008 Random Forest
 - [HTML](./008-random-forest.html)
 
+### 009 XGBoost
+- [HTML](./009-xgboost.html)
+
 ## 📕 課題一覧
 
 - [HW1](./004-knn.html#課題) ダイヤモンド価格予測 — [参考解答](./hw1-reference/report.html)
